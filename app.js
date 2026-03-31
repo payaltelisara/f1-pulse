@@ -2,6 +2,7 @@ const API_BASE = 'https://api.openf1.org/v1';
 const DEFAULT_HEADSHOT = 'https://media.formula1.com/d_driver_fallback_image.png';
 const chartRegistry = [];
 const IMAGE_MANIFEST_PATH = './data/image-cache.json';
+const LIVE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 const FALLBACK_SITE_DATA = {
   source: 'fallback',
@@ -93,6 +94,7 @@ const FALLBACK_SITE_DATA = {
 
 let siteDataPromise;
 let imageManifestPromise;
+let liveRefreshTimer;
 
 function qs(id) {
   return document.getElementById(id);
@@ -122,6 +124,17 @@ function formatTime(value) {
   return new Intl.DateTimeFormat(undefined, {
     hour: 'numeric',
     minute: '2-digit'
+  }).format(new Date(value));
+}
+
+function formatLastUpdated(value) {
+  if (!value) return '--';
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit'
   }).format(new Date(value));
 }
 
@@ -374,9 +387,10 @@ async function loadSiteData() {
   return siteDataPromise;
 }
 
-function renderStatus(el, source) {
+function renderStatus(el, source, refreshedAt) {
   if (!el) return;
-  el.textContent = source === 'live' ? 'Live OpenF1 data connected' : 'Showing bundled fallback data';
+  const prefix = source === 'live' ? 'Live OpenF1 data connected' : 'Showing bundled fallback data';
+  el.textContent = `${prefix} • Updated ${formatLastUpdated(refreshedAt)}`;
 }
 
 function renderHeroImage(el, src, alt) {
@@ -685,7 +699,7 @@ function renderOverview(data) {
   const latestWeather = data.weather[data.weather.length - 1];
   qs('statTrackTemp').textContent = latestWeather ? `${latestWeather.track_temperature.toFixed(1)}°C` : '--';
   renderHeroImage(qs('heroImage'), data.meeting.circuit_image || data.meeting.country_flag, `${data.meeting.meeting_name} circuit`);
-  renderStatus(qs('liveStatus'), data.source);
+  renderStatus(qs('liveStatus'), data.source, data.refreshedAt);
   renderTopDrivers('topDriverCards', data.driverStandings);
   renderDriverPhotoStrip('heroDriverStrip', data.driverStandings);
   renderTimeline('weekendSchedule', data.sessions, data.session.session_name);
@@ -762,7 +776,7 @@ function renderRacePage(data) {
   qs('weatherWind').textContent = latestWeather ? `${latestWeather.wind_speed.toFixed(1)} m/s` : '--';
   qs('weatherRainfall').textContent = latestWeather ? `${latestWeather.rainfall} mm` : '--';
   renderHeroImage(qs('raceCircuitImage'), data.meeting.circuit_image || data.meeting.country_flag, `${data.meeting.meeting_name} circuit`);
-  renderStatus(qs('raceStatus'), data.source);
+  renderStatus(qs('raceStatus'), data.source, data.refreshedAt);
   renderRunningOrder('runningOrder', data.currentPositions);
   renderTimeline('raceWeekendSchedule', data.sessions, data.session.session_name);
   renderRaceFeed('raceControlFeed', data.raceControl.slice(0, 12));
@@ -831,7 +845,7 @@ function renderStandingsPage(data) {
   qs('standingsSession').textContent = `${data.session.session_name} standings snapshot`;
   qs('standingsMeta').textContent = `${data.meeting.location}, ${data.meeting.country_name} • Updated from the current session feed`;
   renderHeroImage(qs('standingsHeroImage'), data.meeting.country_flag || data.meeting.circuit_image, `${data.meeting.country_name} flag`);
-  renderStatus(qs('standingsStatus'), data.source);
+  renderStatus(qs('standingsStatus'), data.source, data.refreshedAt);
   renderDriversTable(data.driverStandings.slice(0, 12));
   renderTeamsTable(data.teamStandings.slice(0, 10));
   renderArchiveCards('seasonArchive', data.seasonStats || [], (season) => `
@@ -900,7 +914,7 @@ function renderDriversPage(data) {
   qs('driversSession').textContent = `${data.session.session_name} driver field`;
   qs('driversMeta').textContent = `${data.driverStandings.length} championship entries merged with current session headshots`;
   renderHeroImage(qs('driversHeroImage'), data.meeting.circuit_image || data.meeting.country_flag, `${data.meeting.meeting_name} artwork`);
-  renderStatus(qs('driversStatus'), data.source);
+  renderStatus(qs('driversStatus'), data.source, data.refreshedAt);
   renderTeamGallery('teamGallery', data.driverStandings);
   renderDriversGrid(data.driverStandings.slice(0, 12));
   renderArchiveCards('driverArchive', data.archiveResults || [], (result) => `
@@ -993,28 +1007,47 @@ function renderPage(data) {
   }
 }
 
-function runOverviewIntro() {
-  if (document.body.dataset.page !== 'overview') {
-    return;
-  }
-
-  const intro = qs('coffeeIntro');
-  if (!intro) {
-    return;
-  }
-
-  document.body.classList.add('intro-active');
-  window.setTimeout(() => {
-    intro.classList.add('is-hidden');
-    document.body.classList.remove('intro-active');
-  }, 4000);
+function prepareRenderedData(data, imageManifest) {
+  return {
+    ...applyLocalImagePaths(data, imageManifest),
+    refreshedAt: new Date().toISOString()
+  };
 }
 
-window.addEventListener('DOMContentLoaded', async () => {
-  runOverviewIntro();
+async function refreshLiveData() {
+  siteDataPromise = null;
+  imageManifestPromise = null;
   const [data, imageManifest] = await Promise.all([
     loadSiteData(),
     loadImageManifest()
   ]);
-  renderPage(applyLocalImagePaths(data, imageManifest));
+  renderPage(prepareRenderedData(data, imageManifest));
+}
+
+function startLiveRefresh() {
+  if (liveRefreshTimer) {
+    window.clearInterval(liveRefreshTimer);
+  }
+
+  if (document.body.dataset.page !== 'overview' &&
+      document.body.dataset.page !== 'race' &&
+      document.body.dataset.page !== 'standings' &&
+      document.body.dataset.page !== 'drivers') {
+    return;
+  }
+
+  liveRefreshTimer = window.setInterval(() => {
+    refreshLiveData().catch((error) => {
+      console.error('Scheduled OpenF1 refresh failed:', error);
+    });
+  }, LIVE_REFRESH_INTERVAL_MS);
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  const [data, imageManifest] = await Promise.all([
+    loadSiteData(),
+    loadImageManifest()
+  ]);
+  renderPage(prepareRenderedData(data, imageManifest));
+  startLiveRefresh();
 });
