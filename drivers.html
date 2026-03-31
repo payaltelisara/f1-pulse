@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>F1 Pulse | Drivers</title>
+  <meta name="description" content="Driver profiles, headshots, live standings, and movement charts from the current F1 session.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="drivers">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F1</span>
+      <span class="brand-copy">
+        <strong>Pulse</strong>
+        <small>Live race intelligence</small>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Overview</a>
+      <a href="race-centre.html">Race Centre</a>
+      <a href="standings.html">Standings</a>
+      <a href="drivers.html" class="is-active">Drivers</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero-panel hero-panel-compact">
+      <div class="hero-copy">
+        <p class="eyebrow">Driver Radar</p>
+        <h1 id="driversMeeting">Loading driver page...</h1>
+        <p class="hero-summary">
+          <span id="driversSession">Fetching current driver field</span>
+        </p>
+        <p class="hero-meta" id="driversMeta">Headshots, standings, and movement are pulled from the latest available session data.</p>
+      </div>
+      <div class="hero-visual hero-badge-stack">
+        <img id="driversHeroImage" alt="Current meeting graphic">
+        <div class="status-pill" id="driversStatus">Loading...</div>
+      </div>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Points</p>
+            <h2>Top Driver Scores</h2>
+          </div>
+        </div>
+        <canvas id="driverPointsChart" aria-label="Driver points chart" role="img"></canvas>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Movement</p>
+            <h2>Places Gained or Lost</h2>
+          </div>
+        </div>
+        <canvas id="gainersChart" aria-label="Driver movement chart" role="img"></canvas>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Driver Gallery</p>
+          <h2>OpenF1 Headshots By Team</h2>
+        </div>
+      </div>
+      <div class="team-gallery" id="teamGallery"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Driver Cards</p>
+          <h2>Live Field</h2>
+        </div>
+      </div>
+      <div class="drivers-grid" id="driversGrid"></div>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Past Podiums</p>
+            <h2>Recent Race Top 3</h2>
+          </div>
+        </div>
+        <div class="archive-grid" id="driverArchive"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Historic Meetings</p>
+            <h2>Earlier Race Weekends</h2>
+          </div>
+        </div>
+        <div class="timeline" id="driverHistoricTimeline"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Driver headshots come from the official Formula 1 media URLs exposed by the live session feed.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="data/image-cache.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>F1 Pulse | Race Centre</title>
+  <meta name="description" content="Live Formula 1 race centre with current running order, weather, race-control updates, and weekend schedule.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="race">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F1</span>
+      <span class="brand-copy">
+        <strong>Pulse</strong>
+        <small>Live race intelligence</small>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Overview</a>
+      <a href="race-centre.html" class="is-active">Race Centre</a>
+      <a href="standings.html">Standings</a>
+      <a href="drivers.html">Drivers</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero-panel hero-panel-compact">
+      <div class="hero-copy">
+        <p class="eyebrow">Race Centre</p>
+        <h1 id="raceMeeting">Loading live race centre...</h1>
+        <p class="hero-summary">
+          <span id="raceSession">Fetching current session</span>
+          <span class="dot"></span>
+          <span id="raceDate">Preparing race clock</span>
+        </p>
+        <p class="hero-meta" id="raceSummary">Bringing in position data, weather, and official control messages.</p>
+      </div>
+      <div class="hero-visual hero-badge-stack">
+        <img id="raceCircuitImage" alt="Current track graphic">
+        <div class="status-pill" id="raceStatus">Connecting...</div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Air Temp</span>
+        <strong class="stat-value" id="weatherAirTemp">--</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Humidity</span>
+        <strong class="stat-value" id="weatherHumidity">--</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Wind</span>
+        <strong class="stat-value" id="weatherWind">--</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Rainfall</span>
+        <strong class="stat-value" id="weatherRainfall">--</strong>
+      </article>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Current Order</p>
+            <h2>Latest Position Snapshot</h2>
+          </div>
+        </div>
+        <div class="running-order" id="runningOrder"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Weekend Flow</p>
+            <h2>Session Schedule</h2>
+          </div>
+        </div>
+        <div class="timeline" id="raceWeekendSchedule"></div>
+      </article>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Conditions</p>
+            <h2>Weather Trend</h2>
+          </div>
+        </div>
+        <canvas id="raceWeatherChart" aria-label="Race weather trend chart" role="img"></canvas>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Track Order</p>
+            <h2>Top 10 Snapshot</h2>
+          </div>
+        </div>
+        <canvas id="positionChart" aria-label="Current running order chart" role="img"></canvas>
+      </article>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Race Forecast</p>
+            <h2>Outcome Prediction</h2>
+          </div>
+        </div>
+        <div class="prediction-list" id="racePredictions"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Model Inputs</p>
+            <h2>Weather And Form Factors</h2>
+          </div>
+        </div>
+        <div class="insight-list" id="predictionInsights"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Official Feed</p>
+          <h2>Race Control Messages</h2>
+        </div>
+      </div>
+      <div class="feed-list" id="raceControlFeed"></div>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Previous Races</p>
+            <h2>Recent Race Results</h2>
+          </div>
+        </div>
+        <div class="archive-grid" id="previousRaceResults"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Race History</p>
+            <h2>Earlier Weekends</h2>
+          </div>
+        </div>
+        <div class="timeline" id="historicTimeline"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Live endpoints may refresh between page loads, so values can shift during a race weekend.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="data/image-cache.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

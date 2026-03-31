@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>F1 Pulse | Live Formula 1 Dashboard</title>
+  <meta name="description" content="Live Formula 1 dashboard with current session data, standings, weather trends, race updates, charts, and driver visuals.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:title" content="F1 Pulse">
+  <meta property="og:description" content="Track the latest Formula 1 session, standings, weather, and race-control updates.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="overview">
+  <div class="coffee-intro" id="coffeeIntro" aria-hidden="true">
+    <div class="coffee-intro-stage">
+      <div class="coffee-topline">
+        <div class="coffee-top-bean coffee-top-bean-1"></div>
+        <div class="coffee-top-bean coffee-top-bean-2"></div>
+        <div class="coffee-top-mini-cup">
+          <span></span>
+        </div>
+        <div class="coffee-top-bean coffee-top-bean-3"></div>
+        <div class="coffee-top-bean coffee-top-bean-4"></div>
+      </div>
+      <div class="coffee-bean"></div>
+      <div class="coffee-aroma coffee-aroma-1"></div>
+      <div class="coffee-aroma coffee-aroma-2"></div>
+      <div class="coffee-aroma coffee-aroma-3"></div>
+      <div class="coffee-saucer"></div>
+      <div class="coffee-cup">
+        <div class="coffee-foam"></div>
+        <div class="coffee-surface"></div>
+        <div class="coffee-ripple"></div>
+      </div>
+      <div class="coffee-intro-copy">
+        <p class="coffee-intro-line coffee-intro-line-1">Which is your cup of coffee?</p>
+        <p class="coffee-intro-line coffee-intro-line-2">Exploring all kinds of coffee, one sip at a time.</p>
+      </div>
+    </div>
+  </div>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F1</span>
+      <span class="brand-copy">
+        <strong>Pulse</strong>
+        <small>Live race intelligence</small>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html" class="is-active">Overview</a>
+      <a href="race-centre.html">Race Centre</a>
+      <a href="standings.html">Standings</a>
+      <a href="drivers.html">Drivers</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="panel question-banner">
+      <p class="eyebrow">Coffee Question</p>
+      <h2>Which is your cup of coffee?</h2>
+      <p class="hero-meta">Exploring all kinds of coffee, one sip at a time.</p>
+    </section>
+
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <p class="eyebrow">Live Formula 1 Weekend</p>
+        <h1 id="heroMeeting">Loading current meeting...</h1>
+        <p class="hero-summary">
+          <span id="heroSession">Fetching live session</span>
+          <span class="dot"></span>
+          <span id="heroLocation">Preparing circuit details</span>
+        </p>
+        <p class="hero-meta" id="heroMeta">Connecting to OpenF1 for the latest weekend data.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="race-centre.html">Open Race Centre</a>
+          <a class="button button-secondary" href="standings.html">See Standings</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img id="heroImage" alt="Current circuit illustration">
+        <div class="status-pill" id="liveStatus">Connecting to live data...</div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Session Type</span>
+        <strong class="stat-value" id="statSessionType">--</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Start Time</span>
+        <strong class="stat-value" id="statStartTime">--</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Circuit</span>
+        <strong class="stat-value" id="statCircuit">--</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Track Temp</span>
+        <strong class="stat-value" id="statTrackTemp">--</strong>
+      </article>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Championship Snapshot</p>
+            <h2>Top Drivers Right Now</h2>
+          </div>
+          <a class="text-link" href="drivers.html">Full driver page</a>
+        </div>
+        <div class="driver-podium" id="topDriverCards"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Weekend Timeline</p>
+            <h2>Session Schedule</h2>
+          </div>
+          <span class="mini-tag">Auto-updated</span>
+        </div>
+        <div class="timeline" id="weekendSchedule"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Photo Lineup</p>
+          <h2>Top Drivers And Their Teams</h2>
+        </div>
+        <a class="text-link" href="drivers.html">Open full gallery</a>
+      </div>
+      <div class="photo-strip" id="heroDriverStrip"></div>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Constructors Form</p>
+            <h2>Team Points</h2>
+          </div>
+        </div>
+        <canvas id="teamPointsChart" aria-label="Team standings chart" role="img"></canvas>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Weather Trace</p>
+            <h2>Track Temperature Trend</h2>
+          </div>
+        </div>
+        <canvas id="weatherTrendChart" aria-label="Weather trend chart" role="img"></canvas>
+      </article>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Predictive Analysis</p>
+            <h2>Projected Podium</h2>
+          </div>
+        </div>
+        <div class="prediction-list" id="podiumPredictions"></div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Prediction Model</p>
+            <h2>Win Probability Index</h2>
+          </div>
+        </div>
+        <canvas id="predictionChart" aria-label="Prediction chart" role="img"></canvas>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Race Control</p>
+          <h2>Latest Official Messages</h2>
+        </div>
+        <a class="text-link" href="race-centre.html">Open live feed</a>
+      </div>
+      <div class="feed-list" id="headlineFeed"></div>
+    </section>
+
+    <section class="content-grid content-grid-2">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Season Archive</p>
+            <h2>Previous Race Weekends</h2>
+          </div>
+          <a class="text-link" href="standings.html">Archive standings</a>
+        </div>
+        <div class="archive-grid" id="archiveMeetings"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Recent Winners</p>
+            <h2>Latest Classified Results</h2>
+          </div>
+        </div>
+        <div class="feed-list" id="recentResults"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built with live OpenF1 data plus offline fallback data for local previews.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="data/image-cache.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

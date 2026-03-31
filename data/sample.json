@@ -1,0 +1,16 @@
+{
+  "audienceTrend": {
+    "years": [2020, 2021, 2022, 2023, 2024, 2025],
+    "audience": [0.65, 0.70, 1.20, 1.50, 1.60, 1.83]
+  },
+  "teamsComparison": {
+    "teams": ["Mercedes", "Red Bull", "McLaren", "Ferrari"],
+    "points": [475, 494, 833, 306]
+  },
+  "driversRadar": {
+    "labels": ["Wins", "Podiums", "Laps Led", "Overtakes"],
+    "Norris": [5, 15, 210, 50],
+    "Verstappen": [8, 18, 450, 60],
+    "Piastri": [7, 14, 400, 40]
+  }
+}
