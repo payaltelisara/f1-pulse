@@ -289,6 +289,7 @@ function summarizeArchiveResults(meetings, sessionsByMeeting, resultsBySession, 
 }
 
 async function loadArchiveData(currentSessionKey, currentMeetingKey, currentYear, currentDrivers) {
+  const nowIso = new Date().toISOString();
   const candidateYears = [currentYear, currentYear - 1, currentYear - 2, 2023]
     .filter((year, index, list) => year >= 2023 && list.indexOf(year) === index);
   const meetingsByYear = await Promise.all(candidateYears.map((year) => fetchJson(`/meetings?year=${year}`)));
@@ -297,6 +298,7 @@ async function loadArchiveData(currentSessionKey, currentMeetingKey, currentYear
   const archiveMeetings = meetingsByYear
     .flat()
     .filter((meeting) => meeting.meeting_key !== currentMeetingKey)
+    .filter((meeting) => (meeting.date_end || meeting.date_start) <= nowIso)
     .sort((a, b) => b.date_start.localeCompare(a.date_start))
     .slice(0, 8);
 
@@ -308,8 +310,26 @@ async function loadArchiveData(currentSessionKey, currentMeetingKey, currentYear
     .sort((a, b) => b.date_start.localeCompare(a.date_start))
     .slice(0, 6);
 
-  const resultLists = await Promise.all(raceSessions.map((session) => fetchJson(`/session_result?session_key=${session.session_key}`)));
-  const driverLists = await Promise.all(raceSessions.map((session) => fetchJson(`/drivers?session_key=${session.session_key}`)));
+  const resultLists = await Promise.all(
+    raceSessions.map(async (session) => {
+      try {
+        return await fetchJson(`/session_result?session_key=${session.session_key}`);
+      } catch (error) {
+        console.warn(`Skipping missing session_result for session_key=${session.session_key}`, error);
+        return [];
+      }
+    })
+  );
+  const driverLists = await Promise.all(
+    raceSessions.map(async (session) => {
+      try {
+        return await fetchJson(`/drivers?session_key=${session.session_key}`);
+      } catch (error) {
+        console.warn(`Skipping missing drivers list for session_key=${session.session_key}`, error);
+        return [];
+      }
+    })
+  );
   const resultsBySession = new Map();
   const driversByNumber = new Map(currentDrivers.map((driver) => [driver.driver_number, driver]));
 
